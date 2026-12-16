@@ -62,6 +62,7 @@
     }
     .chip.active { background:var(--aqua); color:white; border-color:#4cb2b6; }
     .workspace { display:flex; flex-direction:column; align-items:center; }
+    .mobile-tools { display:none; }
     .board {
       width:min(920px,100%); aspect-ratio:1; display:grid; grid-template-columns:repeat(3,1fr);
       gap:10px; padding:10px; border-radius:24px; background:#d3f0f1;
@@ -122,8 +123,18 @@
       .motto input { width:160px; }
       .board { gap:5px; padding:5px; border-radius:14px; }
       .block { gap:2px; padding:2px; border-radius:7px; }
-      .cell { border-radius:5px; padding:2px; font-size:7.5px; }
-      .cell.core { font-size:8px; }
+      .cell { border-radius:7px; padding:5px; font-size:13px; }
+      .cell.core { font-size:15px; }
+      .mobile-tools { display:block; width:100%; margin-bottom:12px; }
+      .view-switch { display:flex; gap:4px; padding:4px; border:1px solid #d9eff0; border-radius:12px; background:white; }
+      .view-switch button { flex:1; padding:9px 5px; border:0; border-radius:9px; background:transparent; color:var(--teal); font-size:12px; font-weight:700; }
+      .view-switch button.active { background:var(--aqua); color:white; }
+      .minimap { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:8px; }
+      .minimap button { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:9px 4px; border:1px solid #d9eff0; border-radius:9px; background:white; color:var(--teal); font-size:11px; }
+      .minimap button.active { background:#ddf4f5; border-color:#64c8cc; font-weight:800; }
+      .mobile-focus .board { grid-template-columns:1fr; width:100%; }
+      .mobile-focus .cell { font-size:clamp(12px,3.8vw,17px); }
+      .mobile-focus .cell.core { font-size:clamp(14px,4.2vw,19px); }
       .legend { border-radius:14px; gap:8px 14px; }
       .formats { grid-template-columns:repeat(2,1fr); }
     }
@@ -158,6 +169,13 @@
     </section>
 
     <section class="workspace">
+      <div class="mobile-tools">
+        <div class="view-switch">
+          <button id="viewFull" onclick="setMobileView('full')">전체 9×9 보기</button>
+          <button id="viewFocus" onclick="setMobileView('focus')">블록별 집중 입력</button>
+        </div>
+        <div class="minimap" id="minimap"></div>
+      </div>
       <div class="board" id="board"></div>
       <div class="legend">
         <div class="key"><span class="swatch core"></span><span id="legendCore">2026 최종 목표</span></div>
@@ -198,9 +216,10 @@
     ];
     const outer=[0,1,2,3,5,6,7,8];
     let state={lang:'ko', motto:'2026 MAKE IT HAPPEN', grid:Array.from({length:9},()=>Array(9).fill('')), sample:false};
+    let mobileView=window.matchMedia('(max-width: 700px)').matches?'focus':'full', focusedBlock=4;
     let format='phone', generated=null;
 
-    function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); }
+    function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     function load(){
       try { const x=JSON.parse(localStorage.getItem('mandalart2026')); if(x?.grid?.length===9) state={...state,...x}; } catch(e){}
       document.getElementById('mottoInput').value=state.motto;
@@ -210,7 +229,9 @@
     function save(){ state.motto=document.getElementById('mottoInput').value; localStorage.setItem('mandalart2026',JSON.stringify(state)); }
     function render(){
       const board=document.getElementById('board'); board.innerHTML='';
-      for(let b=0;b<9;b++){
+      const blocks=mobileView==='focus'&&window.matchMedia('(max-width: 700px)').matches?[focusedBlock]:[0,1,2,3,4,5,6,7,8];
+      board.classList.toggle('mobile-focus',mobileView==='focus'&&window.matchMedia('(max-width: 700px)').matches);
+      for(const b of blocks){
         const block=document.createElement('div'); block.className='block'+(b===4?' center':'');
         for(let c=0;c<9;c++){
           const cell=document.createElement('div'); cell.className='cell';
@@ -229,7 +250,23 @@
         }
         board.appendChild(block);
       }
-      renderChips();
+      renderChips(); renderMinimap(); updateMobileControls();
+    }
+    function setMobileView(mode){ mobileView=mode; render(); }
+    function selectBlock(b){ focusedBlock=b; render(); }
+    function updateMobileControls(){
+      const isMobile=window.matchMedia('(max-width: 700px)').matches;
+      document.getElementById('viewFull').classList.toggle('active',mobileView==='full');
+      document.getElementById('viewFocus').classList.toggle('active',mobileView==='focus');
+      document.getElementById('minimap').style.display=isMobile&&mobileView==='focus'?'grid':'none';
+    }
+    function renderMinimap(){
+      const node=document.getElementById('minimap'); if(!node)return;
+      node.innerHTML=Array.from({length:9},(_,b)=>{
+        const label=b===4?(state.grid[4][4]|| (state.lang==='ko'?'★ 최종 목표':'★ Core Goal'))
+          :(state.grid[4][b]||`${state.lang==='ko'?'세부 목표':'Sub-Goal'} ${outer.indexOf(b)+1}`);
+        return `<button class="${focusedBlock===b?'active':''}" onclick="selectBlock(${b})">${esc(label)}</button>`;
+      }).join('');
     }
     function editCell(cell,b,c){
       let v=cell.innerText.replace(/\n$/,'').slice(0,36); state.grid[b][c]=v;
@@ -367,6 +404,7 @@
       setTimeout(()=>x.remove(),2600);
     }
     load();
+    window.addEventListener('resize',()=>{updateMobileControls(); if(mobileView==='focus')render();});
   </script>
 </body>
 </html>
