@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>2026 만다라트 플래너</title>
+  <title>2027 만다라트 플래너</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -144,7 +144,7 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark">✦</div>
-      <div><h1 id="title">2026 만다라트 플래너</h1><p id="subtitle">81칸으로 완성하는 나만의 2026년 로드맵</p></div>
+      <div><h1 id="title">2027 만다라트 플래너</h1><p id="subtitle">81칸으로 완성하는 나만의 2027년 로드맵</p></div>
     </div>
     <div class="actions">
       <button class="btn" id="langBtn" onclick="toggleLanguage()">EN</button>
@@ -162,7 +162,7 @@
           <p id="presetDesc">추천 목표를 선택하면 빈 칸에 채워지고, 다시 누르면 해제됩니다.</p>
         </div>
         <div class="motto"><span id="mottoLabel" style="font-size:12px;font-weight:700">배경화면 문구:</span>
-          <input id="mottoInput" maxlength="32" value="2026 MAKE IT HAPPEN" oninput="save()">
+          <input id="mottoInput" maxlength="32" value="2027 MAKE IT HAPPEN" oninput="save()">
         </div>
       </div>
       <div class="chips" id="chips"></div>
@@ -178,7 +178,7 @@
       </div>
       <div class="board" id="board"></div>
       <div class="legend">
-        <div class="key"><span class="swatch core"></span><span id="legendCore">2026 최종 목표</span></div>
+        <div class="key"><span class="swatch core"></span><span id="legendCore">2027 최종 목표</span></div>
         <div class="key"><span class="swatch topic"></span><span id="legendTopic">8대 세부 목표</span></div>
         <div class="key"><span class="swatch"></span><span id="legendAction">64개 실행 계획</span></div>
       </div>
@@ -215,18 +215,26 @@
       ['사이드프로젝트','Side Project','🚀'], ['여행/경험','Travel','✈️'], ['디지털디톡스','Digital Detox','📵']
     ];
     const outer=[0,1,2,3,5,6,7,8];
-    let state={lang:'ko', motto:'2026 MAKE IT HAPPEN', grid:Array.from({length:9},()=>Array(9).fill('')), sample:false};
+    const STORAGE_KEY='mandalart2027';
+    const LEGACY_STORAGE_KEY='mandalart2026';
+    let state={lang:'ko', motto:'2027 MAKE IT HAPPEN', grid:Array.from({length:9},()=>Array(9).fill('')), sample:false};
     let mobileView=window.matchMedia('(max-width: 700px)').matches?'focus':'full', focusedBlock=4;
     let format='phone', generated=null;
 
     function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     function load(){
-      try { const x=JSON.parse(localStorage.getItem('mandalart2026')); if(x?.grid?.length===9) state={...state,...x}; } catch(e){}
+      try {
+        const x=JSON.parse(localStorage.getItem(STORAGE_KEY)||localStorage.getItem(LEGACY_STORAGE_KEY));
+        if(x?.grid?.length===9) {
+          state={...state,...x};
+          if(state.motto==='2026 MAKE IT HAPPEN') state.motto='2027 MAKE IT HAPPEN';
+        }
+      } catch(e){}
       document.getElementById('mottoInput').value=state.motto;
       document.documentElement.lang=state.lang;
       render(); applyText();
     }
-    function save(){ state.motto=document.getElementById('mottoInput').value; localStorage.setItem('mandalart2026',JSON.stringify(state)); }
+    function save(){ state.motto=document.getElementById('mottoInput').value; localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }
     function render(){
       const board=document.getElementById('board'); board.innerHTML='';
       const blocks=mobileView==='focus'&&window.matchMedia('(max-width: 700px)').matches?[focusedBlock]:[0,1,2,3,4,5,6,7,8];
@@ -241,7 +249,7 @@
           cell.dataset.b=b; cell.dataset.c=c;
           cell.textContent=state.grid[b][c]||'';
           if(!state.grid[b][c]){
-            if(b===4&&c===4) cell.dataset.placeholder=state.lang==='ko'?'2026\n최종 목표':'2026\nCore Goal';
+            if(b===4&&c===4) cell.dataset.placeholder=state.lang==='ko'?'2027\n최종 목표':'2027\nCore Goal';
             else if(b===4||c===4) cell.dataset.placeholder=state.lang==='ko'?'세부 목표':'Sub-Goal';
           }
           cell.addEventListener('input',()=>editCell(cell,b,c));
@@ -299,7 +307,7 @@
       if(state.sample){ state.grid=Array.from({length:9},()=>Array(9).fill('')); state.sample=false; render(); save(); toast('샘플이 비워졌습니다'); return; }
       const ko=state.lang==='ko';
       state.grid=Array.from({length:9},()=>Array(9).fill(''));
-      state.grid[4][4]=ko?'나답게 성장하는\n2026년 만들기':'My Intentional\n2026';
+      state.grid[4][4]=ko?'나답게 성장하는\n2027년 만들기':'My Intentional\n2027';
       const topics=ko
         ? [['건강','주 3회 운동','매일 만보 걷기','물 2L 마시기','7시간 숙면','균형 잡힌 식단','영양제 챙기기','스트레칭','정기 건강검진'],
            ['커리어/취업','핵심 프로젝트 완수','업무 자동화','월간 회고','포트폴리오','전문 서적 완독','스터디 리딩','네트워킹','강점 심화'],
@@ -331,8 +339,8 @@
     }
     function applyText(){
       const ko=state.lang==='ko';
-      document.getElementById('title').textContent=ko?'2026 만다라트 플래너':'2026 Mandalart Planner';
-      document.getElementById('subtitle').textContent=ko?'81칸으로 완성하는 나만의 2026년 로드맵':'An 81-grid roadmap for an intentional 2026';
+      document.getElementById('title').textContent=ko?'2027 만다라트 플래너':'2027 Mandalart Planner';
+      document.getElementById('subtitle').textContent=ko?'81칸으로 완성하는 나만의 2027년 로드맵':'An 81-grid roadmap for an intentional 2027';
       document.getElementById('langBtn').textContent=ko?'EN':'한국어';
       document.getElementById('presetTitle').textContent=ko?'세부 목표 선택':'Sub-Goal Presets';
       document.getElementById('presetDesc').textContent=ko?'추천 목표를 선택하면 빈 칸에 채워지고, 다시 누르면 해제됩니다.':'Select a preset to fill an empty slot; select it again to remove.';
@@ -340,7 +348,7 @@
       document.getElementById('sampleBtn').textContent=state.sample?(ko?'샘플 비우기':'Clear Sample'):(ko?'샘플 채우기':'Fill Sample');
       document.getElementById('resetBtn').textContent=ko?'초기화':'Reset';
       document.getElementById('exportBtn').textContent=ko?'배경화면 · PDF':'Wallpaper · PDF';
-      document.getElementById('legendCore').textContent=ko?'2026 최종 목표':'2026 Core Goal';
+      document.getElementById('legendCore').textContent=ko?'2027 최종 목표':'2027 Core Goal';
       document.getElementById('legendTopic').textContent=ko?'8대 세부 목표':'8 Sub-Goals';
       document.getElementById('legendAction').textContent=ko?'64개 실행 계획':'64 Action Plans';
       document.getElementById('exportTitle').textContent=ko?'배경화면 · PDF 내보내기':'Wallpaper & PDF Export';
@@ -363,9 +371,9 @@
       }[format];
       const [W,H,BS,PT]=cfg, target=document.getElementById('exportTarget');
       target.innerHTML=`<div id="renderRoot" style="width:${W}px;height:${H}px;padding-top:${PT}px;background:linear-gradient(145deg,#eef9fa,#ddf4f5,#f2fafa);display:flex;flex-direction:column;align-items:center;font-family:'Noto Sans KR',sans-serif;color:#134e52;box-sizing:border-box">
-        <div style="font-size:${BS*.025}px;font-weight:800;margin-bottom:${BS*.025}px;text-align:center">${esc(state.motto||'2026 MAKE IT HAPPEN')}</div>
+        <div style="font-size:${BS*.025}px;font-weight:800;margin-bottom:${BS*.025}px;text-align:center">${esc(state.motto||'2027 MAKE IT HAPPEN')}</div>
         ${buildExportBoard(BS)}
-        <div style="font-size:${BS*.012}px;color:#358e92;margin-top:${BS*.02}px;font-weight:700">AQUA SPLASH EDITION · 2026</div>
+        <div style="font-size:${BS*.012}px;color:#358e92;margin-top:${BS*.02}px;font-weight:700">AQUA SPLASH EDITION · 2027</div>
       </div>`;
       await new Promise(r=>setTimeout(r,80));
       const canvas=await html2canvas(document.getElementById('renderRoot'),{scale:1,useCORS:true,backgroundColor:'#eef9fa'});
@@ -393,9 +401,9 @@
         const {jsPDF}=window.jspdf, orient=format==='pdfl'?'l':'p';
         const pdf=new jsPDF({orientation:orient,unit:'mm',format:'a4'});
         pdf.addImage(generated,'PNG',0,0,pdf.internal.pageSize.getWidth(),pdf.internal.pageSize.getHeight());
-        pdf.save('2026_Mandalart_A4.pdf');
+        pdf.save('2027_Mandalart_A4.pdf');
       }else{
-        const a=document.createElement('a'); a.href=generated; a.download='2026_Mandalart_Wallpaper.png'; a.click();
+        const a=document.createElement('a'); a.href=generated; a.download='2027_Mandalart_Wallpaper.png'; a.click();
       }
       toast(state.lang==='ko'?'내보내기가 완료되었습니다':'Export complete');
     }
